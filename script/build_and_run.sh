@@ -52,6 +52,7 @@ mkdir -p "$staged_bundle/Contents/MacOS" "$staged_bundle/Contents/Resources" "$b
 install -m 755 "$build_dir/$name" "$staged_bundle/Contents/MacOS/$name"
 install -m 644 "$plist" "$staged_bundle/Contents/Info.plist"
 install -m 644 "$root/Support/MonsterIcon.icns" "$staged_bundle/Contents/Resources/MonsterIcon.icns"
+/usr/bin/ditto "$root/Support/Media" "$staged_bundle/Contents/Resources/Media"
 /usr/bin/plutil -lint "$staged_bundle/Contents/Info.plist"
 /usr/bin/codesign --force --sign - "$staged_bundle"
 /usr/bin/codesign --verify --strict "$staged_bundle"

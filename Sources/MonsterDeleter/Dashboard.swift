@@ -2,6 +2,7 @@ import SwiftUI
 
 struct Dashboard: View {
     let session: Session
+    let media: SceneMedia?
     let choose: () -> Void
     let receive: ([URL]) -> Void
     let clear: () -> Void
@@ -15,7 +16,7 @@ struct Dashboard: View {
             hero
             controls
             Spacer(minLength: 0)
-            Label("访达右键 → 服务 → 召唤怪兽摧毁", systemImage: "cursorarrow.click.2")
+            Label("访达右键 → 服务 → 召唤大将怪兽摧毁", systemImage: "cursorarrow.click.2")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Palette.textMuted)
                 .padding(.top, 1)
@@ -56,32 +57,21 @@ struct Dashboard: View {
     private var hero: some View {
         ZStack {
             GeometryReader { proxy in
-                let size = proxy.size
-                RadialGradient(colors: [Color(red: 0.19, green: 0.38, blue: 0.32), Palette.deep],
-                               center: UnitPoint(x: 0.53, y: 0.48), startRadius: 1, endRadius: 244)
-
-                ForEach(0..<3) { band in
-                    Circle()
-                        .strokeBorder(Palette.mint.opacity(0.11), lineWidth: 1)
-                        .frame(width: CGFloat(120 + band * 41), height: CGFloat(120 + band * 41))
-                        .position(x: size.width * 0.53, y: size.height * 0.52)
+                if let media {
+                    Image(decorative: media.targeting, scale: 1, orientation: .up)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                        .clipped()
+                        .overlay(.black.opacity(0.57))
+                    media.point.image(elapsed: 0.5)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 168)
+                        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                } else {
+                    Palette.deep
                 }
-
-                Canvas { context, surface in
-                    let glints = [(0.25, 0.34, 8.0), (0.72, 0.23, 12.0), (0.82, 0.67, 7.0), (0.18, 0.62, 4.0)]
-                    for (x, y, radius) in glints {
-                        let point = CGPoint(x: surface.width * x, y: surface.height * y)
-                        context.fill(MonsterArt.star(at: point, radius: radius), with: .color(Palette.mint.opacity(0.64)))
-                    }
-                }
-
-                Ellipse()
-                    .fill(Palette.ink.opacity(0.55))
-                    .frame(width: 156, height: 19)
-                    .position(x: size.width * 0.55, y: size.height * 0.81)
-                MonsterMascot()
-                    .frame(width: 215, height: 170)
-                    .position(x: size.width * 0.53, y: size.height * 0.41)
             }
             .accessibilityHidden(true)
 
@@ -127,7 +117,7 @@ struct Dashboard: View {
                         .buttonStyle(MonsterButtonStyle(prominent: false))
                         .keyboardShortcut(.cancelAction)
                     Button(action: confirm) {
-                        Label("移到废纸篓", systemImage: "bolt.fill")
+                        Label("到访达瞄准", systemImage: "scope")
                     }
                     .buttonStyle(MonsterButtonStyle(prominent: true))
                 }
